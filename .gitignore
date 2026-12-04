@@ -1,0 +1,24 @@
+# Dépendances et variables d'environnement
+node_modules/
+.env
+
+# Base de données locale et fichiers téléversés
+database/*.sqlite
+database/*.sqlite-journal
+uploads/documents/*
+!uploads/documents/.gitkeep
+uploads/assignments/*
+!uploads/assignments/.gitkeep
+uploads/submissions/*
+!uploads/submissions/.gitkeep
+uploads/avatars/*
+!uploads/avatars/.gitkeep
+uploads/social/*
+!uploads/social/.gitkeep
+
+# Système & Éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

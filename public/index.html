@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KlasKonekte" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png+jpeg" href="/logo.jpg" />
+  <link rel="apple-touch-icon" href="/logo.jpg" />
+  <title>KlasKonekte — Salle de Classe Virtuelle & Réseau Éducatif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- HEADER RESPONSIVE (LOGO + SÉLECTEUR DE LANGUE FR/HT + BOUTON INSTALLER APP + MENU) -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+
+      <!-- LOGO & TITRE -->
+      <a href="#" onclick="goHome(event)" class="flex items-center gap-2.5 sm:gap-3 group focus:outline-none min-w-0">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-800 border border-emerald-500/40 flex items-center justify-center overflow-hidden shadow shrink-0 group-hover:border-emerald-400 transition">
+          <img src="/logo.jpg" alt="Logo KlasKonekte" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-lg sm:text-xl tracking-tight text-white group-hover:text-emerald-400 transition leading-tight truncate">
+            Klas<span class="text-emerald-400">Konekte</span>
+          </div>
+          <div id="nav-school-subtitle" data-i18n="header_subtitle" class="text-[10px] sm:text-[11px] text-slate-400 truncate max-w-[140px] sm:max-w-xs">
+            Plateforme Éducative
+          </div>
+        </div>
+      </a>
+
+      <!-- CONTRÔLES DROITE : INSTALLER APP + MENU NAVIGATION + NOTIFICATIONS + PROFIL UTILISATEUR -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+
+        <!-- Bouton Installation Application Mobile (PWA) -->
+        <button id="pwa-install-btn" onclick="installPWA()" class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs shadow transition" title="Installer l'application sur votre téléphone">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span data-i18n="install_app" class="hidden sm:inline">Installer l'App</span>
+        </button>
+
+        <!-- Sélecteur de Langue visible avant connexion uniquement -->
+        <div id="guest-lang-wrapper" class="relative">
+          <select id="language-switcher" onchange="setLanguage(this.value)" aria-label="Langue"
+            class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-lg px-2 sm:px-2.5 py-1.5 sm:py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="fr" selected>🇫🇷 Français</option>
+            <option value="ht">🇭🇹 Kreyòl</option>
+          </select>
+        </div>
+
+        <!-- ZONE UTILISATEUR CONNECTÉ -->
+        <div id="nav-user-area" class="hidden flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Menu Déroulant Navigation -->
+          <div class="relative" id="nav-dropdown-wrapper">
+            <button type="button" onclick="toggleNavDropdown()" id="nav-dropdown-trigger"
+              class="flex items-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm shadow transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span id="active-section-label" data-i18n="nav_dashboard" class="max-w-[85px] sm:max-w-[160px] truncate">Accueil</span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div id="nav-dropdown-menu"
+              class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 mt-2 sm:w-[90vw] sm:max-w-3xl bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 sm:p-4 z-50">
+              <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+                <span data-i18n="nav_menu_title" class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Navigation KlasKonekte</span>
+                <span id="dropdown-user-badge" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full"></span>
+              </div>
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                <button onclick="switchTab('tab-dashboard', this, 'nav_dashboard')" id="btn-tab-dashboard" data-i18n="nav_dashboard" class="header-nav-btn text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Accueil</button>
+                <button onclick="switchTab('tab-members', this, 'nav_social')" id="btn-tab-members" data-i18n="nav_social" class="header-nav-btn text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Réseau Social</button>
+                <button onclick="switchTab('tab-documents', this, 'nav_documents')" id="btn-tab-documents" data-i18n="nav_documents" class="header-nav-btn text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Documents de cours</button>
+                <button onclick="switchTab('tab-assignments', this, 'nav_assignments')" id="btn-tab-assignments" data-i18n="nav_assignments" class="header-nav-btn text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Devoirs & Notes</button>
+                <button onclick="switchTab('tab-announcements', this, 'nav_announcements')" id="btn-tab-announcements" data-i18n="nav_announcements" class="header-nav-btn text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Annonces & Questions</button>
+                <button onclick="switchTab('tab-calendar', this, 'nav_calendar')" id="btn-tab-calendar" data-i18n="nav_calendar" class="header-nav-btn text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Calendrier</button>
+                <button onclick="switchTab('tab-students', this, 'nav_students')" id="btn-tab-students" data-i18n="nav_students" class="header-nav-btn teacher-only hidden text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Élèves & Journal</button>
+                <button onclick="switchTab('tab-admin', this, 'nav_admin')" id="btn-tab-admin" data-i18n="nav_admin" class="header-nav-btn admin-only hidden text-left sm:text-center px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 transition">Administration</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications -->
+          <button onclick="showNotifications()" class="relative bg-slate-800 hover:bg-slate-700 p-2 sm:px-2.5 sm:py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition" title="Notifications">
+            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="notif-count" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">0</span>
+          </button>
+
+          <!-- PROFIL UTILISATEUR STYLE FACEBOOK (REMPLACE LE BOUTON DÉCONNECTER) -->
+          <div class="relative" id="profile-dropdown-wrapper">
+            <button type="button" onclick="toggleProfileDropdown()" id="header-profile-trigger"
+              class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 pl-1.5 pr-2.5 py-1 rounded-full transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              title="Mon Profil">
+              <div class="relative w-8 h-8 rounded-full bg-emerald-600 overflow-hidden flex items-center justify-center font-bold text-xs text-white shrink-0 border-2 border-emerald-400">
+                <img id="header-user-avatar" src="" alt="Photo de profil" class="hidden w-full h-full object-cover" />
+                <span id="header-user-initials">KK</span>
+              </div>
+              <span id="header-user-firstname" class="hidden md:inline text-xs font-semibold text-white max-w-[100px] truncate">Profil</span>
+              <svg class="w-3.5 h-3.5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- MENU PROFIL COMPLET (INFOS + PARAMÈTRES PROFIL + LANGUE + DÉCONNEXION) -->
+            <div id="profile-dropdown-menu"
+              class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 mt-2 sm:w-80 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 space-y-3">
+              <!-- Carte résumé profil -->
+              <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+                <div class="w-14 h-14 rounded-full bg-emerald-600 overflow-hidden flex items-center justify-center font-extrabold text-base text-white shrink-0 border-2 border-emerald-500 shadow">
+                  <img id="menu-profile-avatar" src="" alt="Avatar" class="hidden w-full h-full object-cover" />
+                  <span id="menu-profile-initials">KK</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div id="menu-profile-fullname" class="font-bold text-sm text-slate-900 truncate">Nom Complet</div>
+                  <div id="menu-profile-username" class="text-xs font-semibold text-emerald-700 truncate">@username</div>
+                  <div id="menu-profile-school" class="text-[11px] text-slate-500 truncate mt-0.5">École • Classe</div>
+                </div>
+              </div>
+
+              <!-- Détails complets de l'utilisateur -->
+              <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-1.5 border border-slate-100">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="profile_role_label">Rôle :</span>
+                  <span id="menu-profile-role" class="font-semibold text-slate-800"></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="label_email">E-mail :</span>
+                  <span id="menu-profile-email" class="font-medium text-slate-800 truncate"></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500" data-i18n="profile_contact_short">Contact :</span>
+                  <span id="menu-profile-contact" class="font-medium text-slate-800 truncate">—</span>
+                </div>
+                <div id="menu-profile-bio-wrap" class="pt-1 border-t border-slate-200/70 text-[11px] text-slate-600 italic"></div>
+              </div>
+
+              <!-- Boutons d'action du profil -->
+              <div class="space-y-1.5">
+                <!-- Voir / Modifier le profil -->
+                <button type="button" onclick="openMyProfile()"
+                  class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 transition text-left">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  <span data-i18n="btn_view_edit_profile">Voir et modifier mon profil</span>
+                </button>
+
+                <!-- Paramètres du profil -->
+                <button type="button" onclick="openMyProfile()" id="btn-tab-profile"
+                  class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition text-left">
+                  <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span data-i18n="nav_profile">Paramètres du profil</span>
+                </button>
+
+                <!-- Sélecteur de Langue intégré dans le profil -->
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                    <span>🌐</span>
+                    <span data-i18n="profile_lang_label">Langue</span>
+                  </span>
+                  <select id="profile-language-switcher" onchange="setLanguage(this.value)" aria-label="Langue"
+                    class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="ht">🇭🇹 Kreyòl</option>
+                  </select>
+                </div>
+
+                <!-- Bouton Déconnecter à l'intérieur du profil -->
+                <button type="button" onclick="logout()"
+                  class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-rose-600 hover:bg-rose-50 transition text-left border-t border-slate-100 mt-1 pt-2.5">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  <span data-i18n="logout">Déconnexion</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ZONE ALERTE / TOAST -->
+  <div id="alert-box" class="max-w-5xl w-full mx-auto mt-3 px-3 sm:px-6 hidden sticky top-16 z-30">
+    <div id="alert-msg" class="p-3.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg"></div>
+  </div>
+
+  <!-- PAGE DE CONNEXION & INSCRIPTION -->
+  <section id="auth-section" class="flex-1 max-w-5xl w-full mx-auto my-6 sm:my-10 px-3 sm:px-6 flex items-center justify-center">
+    <!-- CARTE CONNEXION -->
+    <div id="login-card" class="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-5 sm:p-7">
+        <span data-i18n="auth_badge" class="text-[11px] uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full font-semibold">Salle de Classe Virtuelle</span>
+        <h1 data-i18n="login_title" class="text-xl sm:text-2xl font-bold mt-2.5">Connexion à votre espace</h1>
+        <p data-i18n="login_subtitle" class="text-xs text-slate-300 mt-1">Entrez votre identifiant ou votre adresse e-mail pour accéder à vos cours et à votre classe.</p>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-5">
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label data-i18n="label_username" class="block text-xs sm:text-sm font-semibold mb-1.5 text-slate-700">Identifiant ou E-mail</label>
+            <input type="text" id="login-username" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="ex: marie ou marie@ecole.ht" />
+          </div>
+          <div>
+            <label data-i18n="label_password" class="block text-xs sm:text-sm font-semibold mb-1.5 text-slate-700">Mot de passe</label>
+            <input type="password" id="login-password" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="••••••••" />
+          </div>
+          <button type="submit" data-i18n="btn_login" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold py-2.5 sm:py-3 rounded-xl transition shadow">
+            Se connecter
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span data-i18n="no_account_yet" class="text-xs sm:text-sm text-slate-600">Vous n'avez pas encore de compte élève ?</span>
+          <button type="button" onclick="toggleAuthMode('register')" data-i18n="btn_go_register" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+            Créer un compte élève
+          </button>
+        </div>
+
+        <!-- Comptes de test Élèves uniquement (Les accès professeurs/admins sont privés) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1">
+          <div data-i18n="demo_student_title" class="font-bold text-slate-800">Comptes Élèves de démonstration (Mot de passe : <code>Elev123!</code>) :</div>
+          <div>• <b>marie</b> (NS4) &nbsp;|&nbsp; • <b>jeanluc</b> (NS4) &nbsp;|&nbsp; • <b>widler</b> (NS3)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARTE INSCRIPTION ÉLÈVE -->
+    <div id="register-card" class="hidden w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-emerald-700 to-emerald-600 text-white p-5 sm:p-7">
+        <h2 data-i18n="register_title" class="text-xl sm:text-2xl font-bold">Inscription Élève</h2>
+        <p data-i18n="register_subtitle" class="text-xs text-emerald-100 mt-1">Sélectionnez votre établissement et votre classe. Votre professeur validera votre accès.</p>
+      </div>
+      <div class="p-5 sm:p-7 space-y-4">
+        <form onsubmit="handleRegister(event)" class="space-y-3.5">
+          <div>
+            <label data-i18n="label_fullname" class="block text-xs font-semibold mb-1">Nom complet</label>
+            <input type="text" id="reg-fullname" required placeholder="ex: Jean Baptiste" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label data-i18n="label_email" class="block text-xs font-semibold mb-1">Adresse e-mail</label>
+              <input type="email" id="reg-email" required placeholder="jean@ecole.ht" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label data-i18n="label_user_id" class="block text-xs font-semibold mb-1">Nom d'utilisateur</label>
+              <input type="text" id="reg-username" required placeholder="jeanb" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label data-i18n="label_password" class="block text-xs font-semibold mb-1">Mot de passe</label>
+            <input type="password" id="reg-password" required placeholder="6 caractères minimum" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label data-i18n="label_school" class="block text-xs font-semibold mb-1">Établissement (École)</label>
+              <select id="reg-school" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-emerald-50 font-medium"></select>
+            </div>
+            <div>
+              <label data-i18n="label_class" class="block text-xs font-semibold mb-1">Classe</label>
+              <select id="reg-class" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-emerald-50 font-medium">
+                <option value="NS1">NS1</option>
+                <option value="NS2">NS2</option>
+                <option value="NS3">NS3</option>
+                <option value="NS4">NS4</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" data-i18n="btn_submit_register" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 sm:py-3 rounded-xl shadow">
+            Envoyer ma demande d'inscription
+          </button>
+        </form>
+
+        <div class="pt-3 border-t text-center">
+          <button type="button" onclick="toggleAuthMode('login')" data-i18n="btn_back_login" class="text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-700 underline">
+            ← J'ai déjà un compte — Retour à la connexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPACE DE TRAVAIL PRINCIPAL -->
+  <main id="app-section" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- 1. TABLEAU DE BORD -->
+    <div id="tab-dashboard" class="tab-panel space-y-5 sm:space-y-6">
+      <div id="teacher-stats-grid" class="teacher-only hidden grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div id="teacher-risk-box" class="teacher-only hidden bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-sm"></div>
+      <div id="student-welcome-box" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 id="welcome-heading" class="text-lg sm:text-xl font-bold text-slate-900">Bienvenue sur KlasKonekte !</h2>
+          <p id="welcome-sub" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+          <button onclick="switchTab('tab-members', document.getElementById('btn-tab-members'), 'nav_social')" data-i18n="nav_social" class="flex-1 md:flex-none text-center bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+            Réseau Social
+          </button>
+          <button onclick="switchTab('tab-documents', document.getElementById('btn-tab-documents'), 'nav_documents')" data-i18n="nav_documents" class="flex-1 md:flex-none text-center bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+            Documents de cours
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. RÉSEAU SOCIAL & MESSAGERIE -->
+    <div id="tab-members" class="tab-panel hidden space-y-4 sm:space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+          <button type="button" id="subtab-feed-btn" onclick="switchSocialSubtab('feed')" data-i18n="subtab_feed"
+            class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition">
+            Fil Social
+          </button>
+          <button type="button" id="subtab-chat-btn" onclick="switchSocialSubtab('chat')" data-i18n="subtab_chat"
+            class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Messages Privés & Membres
+          </button>
+        </div>
+        <div data-i18n="mention_hint" class="text-[11px] sm:text-xs text-slate-500 text-center sm:text-right">
+          Mentionnez un membre avec <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-emerald-700">@username</code>
+        </div>
+      </div>
+
+      <!-- FIL SOCIAL -->
+      <div id="social-feed-panel" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 space-y-4 sm:space-y-5">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <form onsubmit="handleCreateSocialPost(event)" class="space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span data-i18n="post_box_title" class="font-bold text-xs sm:text-sm text-slate-800">Partager une idée, une question ou une image</span>
+                <select id="post-scope-select" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-900">
+                  <option value="class" data-i18n="scope_class">Ma Classe uniquement</option>
+                  <option value="school" data-i18n="scope_school">Tout mon Établissement</option>
+                  <option value="teachers" data-i18n="scope_teachers" class="teacher-only hidden">Salle des Professeurs</option>
+                </select>
+              </div>
+              <textarea id="social-post-content" rows="3" data-i18n-placeholder="post_placeholder" placeholder="Exprimez-vous... Utilisez @username pour mentionner quelqu'un." class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition shrink-0">
+                    <span data-i18n="btn_add_image">Ajouter une image</span>
+                    <input type="file" id="social-post-image" accept="image/*" class="hidden" onchange="document.getElementById('post-img-name').textContent = this.files[0]?.name || ''" />
+                  </label>
+                  <span id="post-img-name" class="text-xs text-emerald-700 font-medium truncate max-w-[140px] sm:max-w-[200px]"></span>
+                </div>
+                <button type="submit" data-i18n="btn_publish_post" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition">
+                  Publier sur le mur
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" onclick="changeFeedFilter('class', this)" data-i18n="filter_class" class="feed-filter-btn shrink-0 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold">Fil de la Classe</button>
+            <button type="button" onclick="changeFeedFilter('school', this)" data-i18n="filter_school" class="feed-filter-btn shrink-0 bg-white text-slate-700 border px-3.5 py-1.5 rounded-full text-xs font-semibold hover:bg-slate-100">Fil de l'Établissement</button>
+            <button type="button" onclick="changeFeedFilter('teachers', this)" data-i18n="filter_teachers" class="teacher-only hidden feed-filter-btn shrink-0 bg-white text-slate-700 border px-3.5 py-1.5 rounded-full text-xs font-semibold hover:bg-slate-100">Salle des Professeurs</button>
+          </div>
+
+          <div id="social-posts-list" class="space-y-4"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between">
+              <h3 data-i18n="group_members_title" class="font-bold text-sm text-slate-900">Membres du Groupe</h3>
+              <span id="online-count-badge" class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">0</span>
+            </div>
+            <p data-i18n="group_members_hint" class="text-[11px] text-slate-500">Cliquez sur un membre pour voir son profil ou lui écrire en privé.</p>
+            <div id="feed-members-sidebar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 max-h-[380px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGES PRIVÉS -->
+      <div id="social-chat-panel" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div id="chat-members-col" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div>
+            <h3 data-i18n="group_members_title" class="font-bold text-base sm:text-lg text-slate-900">Membres du Groupe</h3>
+            <p data-i18n="chat_select_hint" class="text-xs text-slate-500">Sélectionnez un membre pour démarrer une discussion</p>
+          </div>
+          <input type="text" id="member-search" oninput="renderMembersList()" data-i18n-placeholder="search_member" placeholder="Rechercher par nom ou @username..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <div id="members-list" class="space-y-2 max-h-[440px] overflow-y-auto"></div>
+        </div>
+
+        <div id="chat-window-col" class="hidden md:flex md:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex-col mobile-chat-height md:h-[560px]">
+          <div id="chat-header" class="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50 rounded-t-2xl flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" onclick="backToMembersMobile()" data-i18n="btn_back" class="md:hidden bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1.5 rounded-lg text-xs font-bold shrink-0">
+                ← Retour
+              </button>
+              <div class="min-w-0">
+                <div id="chat-partner-name" data-i18n="chat_no_partner" class="font-bold text-sm sm:text-base text-slate-900 truncate">Sélectionnez un membre</div>
+                <div id="chat-partner-meta" data-i18n="chat_no_partner_sub" class="text-[11px] sm:text-xs text-slate-500 truncate">Pour ouvrir une conversation privée</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="chat-messages-box" class="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-slate-50/50"></div>
+
+          <form id="chat-form" onsubmit="handleSendDirectMessage(event)" class="hidden p-2.5 sm:p-3 border-t border-slate-200 flex gap-2 bg-white rounded-b-2xl">
+            <input type="text" id="chat-input" required data-i18n-placeholder="chat_input_placeholder" placeholder="Écrivez votre message privé..." class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 min-w-0" />
+            <button type="submit" data-i18n="btn_send" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm shrink-0">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. DOCUMENTS DE COURS -->
+    <div id="tab-documents" class="tab-panel hidden space-y-5">
+      <div class="teacher-only hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 data-i18n="doc_upload_title" class="font-bold text-base sm:text-lg mb-3">Publier un nouveau document</h3>
+        <form onsubmit="handleUploadDoc(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input type="text" id="doc-title" required data-i18n-placeholder="doc_title_ph" placeholder="Titre du document" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select id="doc-class" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-emerald-50 font-medium">
+            <option value="NS1">NS1</option>
+            <option value="NS2">NS2</option>
+            <option value="NS3">NS3</option>
+            <option value="NS4" selected>NS4</option>
+            <option value="TOUT" data-i18n="all_classes">Toutes les classes</option>
+          </select>
+          <input type="text" id="doc-subject" list="courses-datalist" value="Informatique" data-i18n-placeholder="doc_subject_ph" placeholder="Matière / Cours" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <datalist id="courses-datalist"></datalist>
+          <select id="doc-category" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="Cours" data-i18n="cat_course">Cours</option>
+            <option value="Exercices" data-i18n="cat_exercises">Exercices</option>
+            <option value="Correction" data-i18n="cat_correction">Correction</option>
+          </select>
+          <input type="file" id="doc-file" required class="border border-slate-300 rounded-xl px-2 py-1.5 text-xs sm:text-sm bg-slate-50" />
+          <button type="submit" data-i18n="btn_publish" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl px-4 py-2 text-sm">Publier</button>
+          <input type="text" id="doc-desc" data-i18n-placeholder="doc_desc_ph" placeholder="Brève description du document..." class="sm:col-span-2 lg:col-span-6 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </form>
+      </div>
+
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <input type="text" id="filter-doc-search" oninput="loadDocuments()" data-i18n-placeholder="search_doc_ph" placeholder="Rechercher par titre ou mot-clé..." class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        <select id="filter-doc-cat" onchange="loadDocuments()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <option value="" data-i18n="all_categories">Toutes les catégories</option>
+          <option value="Cours" data-i18n="cat_course">Cours</option>
+          <option value="Exercices" data-i18n="cat_exercises">Exercices</option>
+          <option value="Correction" data-i18n="cat_correction">Correction</option>
+        </select>
+        <select id="filter-doc-type" onchange="loadDocuments()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <option value="" data-i18n="all_file_types">Tous les formats</option>
+          <option value="pdf">PDF</option>
+          <option value="docx">DOCX</option>
+          <option value="txt">TXT</option>
+          <option value="py">Python (.py)</option>
+        </select>
+      </div>
+
+      <div id="documents-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- 4. DEVOIRS & NOTES -->
+    <div id="tab-assignments" class="tab-panel hidden space-y-5">
+      <div class="teacher-only hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 data-i18n="assign_create_title" class="font-bold text-base sm:text-lg mb-3">Créer un nouveau devoir</h3>
+        <form onsubmit="handleCreateAssignment(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input type="text" id="assign-title" required data-i18n-placeholder="assign_title_ph" placeholder="Titre du devoir" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select id="assign-class" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-emerald-50 font-medium">
+            <option value="NS1">NS1</option>
+            <option value="NS2">NS2</option>
+            <option value="NS3">NS3</option>
+            <option value="NS4" selected>NS4</option>
+            <option value="TOUT" data-i18n="all_classes">Toutes les classes</option>
+          </select>
+          <input type="datetime-local" id="assign-due" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input type="number" id="assign-max" value="100" placeholder="Note max" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input type="file" id="assign-file" class="border border-slate-300 rounded-xl px-2 py-1.5 text-xs sm:text-sm bg-slate-50" />
+          <textarea id="assign-desc" required rows="2" data-i18n-placeholder="assign_desc_ph" placeholder="Consignes du devoir..." class="sm:col-span-2 lg:col-span-5 border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+          <button type="submit" data-i18n="btn_publish_assign" class="sm:col-span-2 lg:col-span-5 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm">Publier le devoir</button>
+        </form>
+      </div>
+
+      <div id="assignments-list" class="space-y-4"></div>
+      <div id="submissions-panel" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-300 shadow"></div>
+    </div>
+
+    <!-- 5. ANNONCES & QUESTIONS -->
+    <div id="tab-announcements" class="tab-panel hidden space-y-5">
+      <div class="teacher-only hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 data-i18n="ann_create_title" class="font-bold text-base sm:text-lg mb-3">Publier une annonce</h3>
+        <form onsubmit="handleCreateAnnouncement(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="ann-title" required data-i18n-placeholder="ann_title_ph" placeholder="Objet de l'annonce" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <select id="ann-class" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-emerald-50 font-medium">
+              <option value="NS1">NS1</option>
+              <option value="NS2">NS2</option>
+              <option value="NS3">NS3</option>
+              <option value="NS4" selected>NS4</option>
+              <option value="TOUT" data-i18n="all_classes">Toutes les classes</option>
+            </select>
+            <select id="ann-target" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option value="" data-i18n="all_students_class">Tous les élèves de la classe</option>
+            </select>
+          </div>
+          <textarea id="ann-content" required rows="2" data-i18n-placeholder="ann_content_ph" placeholder="Contenu de l'annonce..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></textarea>
+          <button type="submit" data-i18n="btn_publish_ann" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-xl text-sm">Publier l'annonce</button>
+        </form>
+      </div>
+      <div id="announcements-list" class="space-y-4"></div>
+    </div>
+
+    <!-- 6. CALENDRIER -->
+    <div id="tab-calendar" class="tab-panel hidden space-y-5">
+      <div class="teacher-only hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 data-i18n="cal_add_title" class="font-bold text-base sm:text-lg mb-3">Ajouter un événement au calendrier</h3>
+        <form onsubmit="handleAddCalendar(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input type="text" id="cal-title" required data-i18n-placeholder="cal_title_ph" placeholder="Titre de l'événement" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select id="cal-class" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-emerald-50 font-medium">
+            <option value="NS1">NS1</option>
+            <option value="NS2">NS2</option>
+            <option value="NS3">NS3</option>
+            <option value="NS4" selected>NS4</option>
+            <option value="TOUT">TOUT</option>
+          </select>
+          <input type="datetime-local" id="cal-date" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select id="cal-type" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="examen" data-i18n="cal_exam">Examen</option>
+            <option value="cours" data-i18n="cal_course">Cours spécial</option>
+            <option value="devoir" data-i18n="cal_deadline">Échéance</option>
+          </select>
+          <button type="submit" data-i18n="btn_add" class="bg-slate-900 text-white font-semibold rounded-xl px-4 py-2 text-sm">Ajouter</button>
+        </form>
+      </div>
+      <div id="calendar-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- 7. ÉLÈVES & JOURNAL -->
+    <div id="tab-students" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <div>
+          <h3 id="students-school-title" data-i18n="students_manage_title" class="font-bold text-base sm:text-lg">Gestion des Élèves</h3>
+          <p data-i18n="students_manage_sub" class="text-xs text-slate-500">Approuvez ou refusez les demandes d'inscription de votre établissement</p>
+        </div>
+        <button onclick="downloadBackup()" data-i18n="btn_backup" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">Sauvegarde (.JSON)</button>
+      </div>
+      <div id="students-table-box" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"></div>
+
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200">
+        <h3 data-i18n="audit_title" class="font-bold text-base sm:text-lg mb-3">Journal d'activité (Audit Log)</h3>
+        <div id="audit-logs-box" class="max-h-72 overflow-y-auto text-xs space-y-1.5 font-mono bg-slate-50 p-3 rounded-xl"></div>
+      </div>
+    </div>
+
+    <!-- 8. ESPACE ADMINISTRATION (RÉSERVÉ AUX 3 PROFESSEURS ADMINS FONDATEURS) -->
+    <div id="tab-admin" class="tab-panel hidden space-y-6">
+      <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-5 sm:p-6 rounded-2xl shadow">
+        <span class="text-[11px] uppercase tracking-wider bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full font-bold">Espace Administrateur</span>
+        <h2 data-i18n="admin_title" class="text-xl sm:text-2xl font-bold mt-2">Administration Générale de la Plateforme</h2>
+        <p data-i18n="admin_subtitle" class="text-xs sm:text-sm text-slate-300 mt-1">Ajoutez de nouveaux établissements, créez des comptes pour de nouveaux professeurs et configurez de nouveaux cours.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Formulaire 1 : Ajouter un Établissement -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 data-i18n="admin_add_school_title" class="font-bold text-base text-slate-900">1. Ajouter un Établissement</h3>
+          <form onsubmit="handleAdminCreateSchool(event)" class="space-y-3">
+            <div>
+              <label data-i18n="admin_school_code" class="block text-xs font-semibold mb-1">Sigle de l'école (ex: LNV, CND)</label>
+              <input type="text" id="adm-school-code" required placeholder="ex: LNV" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase" />
+            </div>
+            <div>
+              <label data-i18n="admin_school_name" class="block text-xs font-semibold mb-1">Nom complet de l'établissement</label>
+              <input type="text" id="adm-school-name" required placeholder="ex: Lycée National..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label data-i18n="admin_school_city" class="block text-xs font-semibold mb-1">Ville / Commune</label>
+              <input type="text" id="adm-school-city" placeholder="ex: Cap-Haïtien" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" data-i18n="btn_add_school" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs sm:text-sm transition">Enregistrer l'établissement</button>
+          </form>
+        </div>
+
+        <!-- Formulaire 2 : Créer un Compte Professeur -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 data-i18n="admin_add_teacher_title" class="font-bold text-base text-slate-900">2. Créer un Compte Professeur</h3>
+          <form onsubmit="handleAdminCreateTeacher(event)" class="space-y-3">
+            <input type="text" id="adm-t-name" required data-i18n-placeholder="label_fullname" placeholder="Nom complet du professeur" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="email" id="adm-t-email" required placeholder="E-mail" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+              <input type="text" id="adm-t-username" required placeholder="Identifiant" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <input type="password" id="adm-t-password" required placeholder="Mot de passe initial" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <div>
+              <input type="text" id="adm-t-school" required list="admin-schools-datalist" placeholder="Sigle École (ex: CFEM)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase" />
+              <datalist id="admin-schools-datalist"></datalist>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span data-i18n="admin_teacher_classes_label" class="text-xs font-semibold text-slate-700">Classes enseignées :</span>
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 cursor-pointer bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                  <input type="checkbox" id="adm-t-class-all" value="TOUT" onchange="toggleTeacherAllClasses(this)" class="rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500" />
+                  <span data-i18n="option_all_classes">TOUT</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5" id="adm-t-classes-group">
+                <label class="flex items-center justify-center gap-1 bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-semibold text-slate-700 cursor-pointer hover:border-emerald-500">
+                  <input type="checkbox" name="adm-t-class-item" value="NS1" onchange="syncTeacherClassCheckboxes()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span>NS1</span>
+                </label>
+                <label class="flex items-center justify-center gap-1 bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-semibold text-slate-700 cursor-pointer hover:border-emerald-500">
+                  <input type="checkbox" name="adm-t-class-item" value="NS2" onchange="syncTeacherClassCheckboxes()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span>NS2</span>
+                </label>
+                <label class="flex items-center justify-center gap-1 bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-semibold text-slate-700 cursor-pointer hover:border-emerald-500">
+                  <input type="checkbox" name="adm-t-class-item" value="NS3" onchange="syncTeacherClassCheckboxes()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span>NS3</span>
+                </label>
+                <label class="flex items-center justify-center gap-1 bg-white border border-slate-300 rounded-lg py-1.5 text-xs font-semibold text-slate-700 cursor-pointer hover:border-emerald-500">
+                  <input type="checkbox" name="adm-t-class-item" value="NS4" checked onchange="syncTeacherClassCheckboxes()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span>NS4</span>
+                </label>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="adm-t-isadmin" class="rounded border-slate-300" />
+              <span data-i18n="admin_grant_admin">Accorder les droits Administrateur</span>
+            </label>
+            <button type="submit" data-i18n="btn_create_teacher" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs sm:text-sm">Créer le compte Professeur</button>
+          </form>
+        </div>
+
+        <!-- Formulaire 3 : Ajouter un Nouveau Cours -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 data-i18n="admin_add_course_title" class="font-bold text-base text-slate-900">3. Ajouter un Cours / Matière</h3>
+          <form onsubmit="handleAdminCreateCourse(event)" class="space-y-3">
+            <div>
+              <label data-i18n="admin_course_name" class="block text-xs font-semibold mb-1">Nom du cours</label>
+              <input type="text" id="adm-c-name" required placeholder="ex: Mathématiques, Physique, Anglais" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label data-i18n="label_school" class="block text-xs font-semibold mb-1">Établissement</label>
+                <select id="adm-c-school" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+              </div>
+              <div>
+                <label data-i18n="label_class" class="block text-xs font-semibold mb-1">Classe</label>
+                <select id="adm-c-class" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                  <option value="NS1">NS1</option>
+                  <option value="NS2">NS2</option>
+                  <option value="NS3">NS3</option>
+                  <option value="NS4" selected>NS4</option>
+                  <option value="TOUT">TOUT</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label data-i18n="admin_assign_teacher" class="block text-xs font-semibold mb-1">Professeur titulaire</label>
+              <select id="adm-c-teacher" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></select>
+            </div>
+            <button type="submit" data-i18n="btn_add_course" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs sm:text-sm transition">Ajouter le cours</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Récapitulatif Écoles, Professeurs et Cours -->
+      <div id="admin-overview-lists" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- 9. PARAMÈTRES DU PROFIL -->
+    <div id="tab-profile" class="tab-panel hidden max-w-xl mx-auto bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex flex-col items-center text-center pb-5 mb-5 border-b border-slate-200">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-200 border-4 border-emerald-500 overflow-hidden flex items-center justify-center shadow">
+          <img id="prof-avatar-preview" src="" alt="Photo de profil" class="hidden w-full h-full object-cover" />
+          <span id="prof-avatar-initials" class="text-xl sm:text-2xl font-extrabold text-slate-700">KK</span>
+        </div>
+        <div id="prof-display-username" class="mt-2.5 text-base font-extrabold text-emerald-700 tracking-tight">@username</div>
+        <div id="prof-display-role" class="text-xs text-slate-500 mt-0.5"></div>
+      </div>
+
+      <h3 data-i18n="profile_title" class="font-bold text-base sm:text-lg mb-1">Paramètres de mon profil</h3>
+      <p data-i18n="profile_subtitle" class="text-xs text-slate-500 mb-4">Modifiez votre photo de profil, votre nom, votre e-mail ou votre mot de passe.</p>
+      <form onsubmit="handleUpdateProfile(event)" class="space-y-4">
+        <div>
+          <label data-i18n="profile_photo" class="block text-xs sm:text-sm font-medium mb-1">Photo de profil</label>
+          <input type="file" id="prof-avatar" accept="image/*" onchange="previewSelectedAvatar(event)" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label data-i18n="label_fullname" class="block text-xs sm:text-sm font-medium mb-1">Nom complet</label>
+          <input type="text" id="prof-fullname" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label data-i18n="label_email" class="block text-xs sm:text-sm font-medium mb-1">Adresse e-mail</label>
+          <input type="email" id="prof-email" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label data-i18n="profile_new_pass" class="block text-xs sm:text-sm font-medium mb-1">Nouveau mot de passe <span class="text-xs text-slate-400">(laisser vide pour conserver l'actuel)</span></label>
+          <input type="password" id="prof-new-password" placeholder="6 caractères minimum" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label data-i18n="profile_contact" class="block text-xs sm:text-sm font-medium mb-1">Contact (Téléphone / WhatsApp)</label>
+          <input type="text" id="prof-contact" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label data-i18n="profile_bio" class="block text-xs sm:text-sm font-medium mb-1">Biographie</label>
+          <textarea id="prof-bio" rows="2" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm"></textarea>
+        </div>
+        <button type="submit" data-i18n="btn_save_profile" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow">Enregistrer les modifications</button>
+      </form>
+
+      <!-- SECTION LANGUE & DÉCONNEXION DANS LE PROFIL -->
+      <div class="mt-6 pt-5 border-t border-slate-200 space-y-3">
+        <div class="flex items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <div data-i18n="profile_lang_label" class="text-xs sm:text-sm font-bold text-slate-800">Langue</div>
+            <div data-i18n="profile_lang_sub" class="text-[11px] text-slate-500">Choisissez entre Français et Kreyòl</div>
+          </div>
+          <select id="tab-profile-language-switcher" onchange="setLanguage(this.value)"
+            class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="ht">🇭🇹 Kreyòl</option>
+          </select>
+        </div>
+
+        <button type="button" onclick="logout()"
+          class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span data-i18n="logout">Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL MINI-PROFIL MEMBRE -->
+  <div id="member-profile-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-3 relative">
+      <button onclick="document.getElementById('member-profile-modal').classList.add('hidden')" class="absolute top-3 right-4 text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      <div id="modal-member-avatar" class="w-20 h-20 rounded-full mx-auto bg-slate-200 border-4 border-emerald-500 flex items-center justify-center overflow-hidden font-bold text-xl"></div>
+      <div>
+        <h4 id="modal-member-name" class="font-bold text-lg text-slate-900"></h4>
+        <div id="modal-member-username" class="text-xs font-bold text-emerald-700"></div>
+        <div id="modal-member-school" class="text-xs text-slate-500 mt-0.5"></div>
+      </div>
+      <p id="modal-member-bio" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border break-anywhere"></p>
+      <button id="modal-member-msg-btn" data-i18n="btn_send_dm" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow">
+        Envoyer un message privé
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL NOTIFICATIONS -->
+  <div id="notif-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2.5 mb-3">
+        <h3 data-i18n="notif_title" class="font-bold text-base">Mes Notifications</h3>
+        <button onclick="document.getElementById('notif-modal').classList.add('hidden')" class="text-slate-500 hover:text-slate-800 font-bold text-lg">✕</button>
+      </div>
+      <div id="notif-list" class="space-y-2 max-h-72 overflow-y-auto text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong class="text-slate-700">KlasKonekte</strong> — <span data-i18n="footer_desc">Application Web de Salle de Classe Virtuelle & Réseau Éducatif</span></span>
+      <span>PWA • Français / Kreyòl</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

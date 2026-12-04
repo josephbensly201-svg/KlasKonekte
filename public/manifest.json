@@ -1,0 +1,18 @@
+{
+  "name": "KlasKonekte",
+  "short_name": "KlasKonekte",
+  "description": "Plateforme de salle de classe virtuelle multi-établissements, cours, devoirs et réseau social éducatif.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/png+jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
